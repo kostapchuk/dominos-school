@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пиццерия «Домино» — заказ пиццы</title>
+<meta name="description" content="Выбери пиццу — получи заказ.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="logo" href="./">
+      <span class="logo__tile"><i></i><i></i></span>
+      <span class="logo__text">Domino’s<span>Pizza</span></span>
+    </a>
+    <div class="topbar__right">
+      <span class="counter" id="counter" title="Съедено пицц">🍕 <b id="counterNum">0</b></span>
+      <span class="topbar__city">Брест</span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero__in">
+    <div>
+      <h1>Заказ за <span>30 минут</span> или пицца в подарок</h1>
+      <p class="hero__sub">Выбирай любую пиццу из меню — повар уже у печи. Что попадётся сегодня, никто не знает.</p>
+      <button class="btn btn--white" id="randomBtn"><span class="emo">🎲</span>Удиви меня</button>
+    </div>
+    <div class="hero__badge">
+      <div class="hero__badge-num">34</div>
+      <div>пиццы<br>в меню</div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <h2 class="section-title">Пицца</h2>
+  <p class="section-note">Цены указаны за самый маленький размер. Состав — как на dominos.by.</p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Учебный проект для брата 🍕 Данные меню и изображения — с сайта dominos.by (Брест).</p>
+  </div>
+</footer>
+
+<!-- Модалка заказа -->
+<div class="modal" id="modal" hidden>
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal__close" data-close aria-label="Закрыть">×</button>
+
+    <!-- Этап 1: трекер -->
+    <div class="stage stage--track" id="stageTrack">
+      <img class="track__pizza" id="trackImg" src="" alt="">
+      <h3 class="track__title" id="modalTitle">Готовим ваш заказ…</h3>
+      <p class="track__pizza-name" id="trackName"></p>
+      <div class="track__bar"><div class="track__fill" id="trackFill"></div></div>
+      <ol class="track__steps" id="trackSteps">
+        <li>Заказ принят</li>
+        <li>Готовим</li>
+        <li>В печи</li>
+        <li>Контроль качества</li>
+        <li>Готово</li>
+      </ol>
+      <button class="track__skip" id="skipBtn">пропустить →</button>
+    </div>
+
+    <!-- Этап 2: чек -->
+    <div class="stage stage--receipt" id="stageReceipt" hidden>
+      <div class="receipt__head">
+        <img class="receipt__img" id="rcpImg" src="" alt="">
+        <div>
+          <div class="receipt__label">Ваш заказ готов</div>
+          <div class="receipt__pizza" id="rcpPizza"></div>
+          <div class="receipt__price" id="rcpPrice"></div>
+        </div>
+      </div>
+
+      <div class="receipt__reveal">
+        <span class="chip chip--subject" id="rcpSubject">Алгебра</span>
+        <span class="chip chip--spice"><span class="emo" id="rcpSpice">🌶️</span><span id="rcpSpiceText"></span></span>
+        <h3 class="receipt__topic" id="rcpTopic"></h3>
+        <div class="receipt__parts-label">Состав:</div>
+        <ul class="receipt__parts" id="rcpParts"></ul>
+      </div>
+
+      <div class="receipt__actions">
+        <button class="btn btn--red" id="doneBtn"><span class="emo">✅</span>Съел, было вкусно</button>
+        <button class="btn btn--ghost" data-close>← В меню</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="data/pizzas.js"></script>
+<script src="data/topics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
