@@ -15,12 +15,15 @@
 
 *{box-sizing:border-box}
 html,body{margin:0}
+html{-webkit-text-size-adjust:100%}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   color:var(--ink);
   background:var(--bg);
   -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
 }
+button,a{-webkit-tap-highlight-color:transparent}
 img{max-width:100%;display:block}
 button{font:inherit;cursor:pointer}
 
@@ -99,10 +102,14 @@ button{font:inherit;cursor:pointer}
   display:flex;flex-direction:column;overflow:hidden;text-align:left;padding:0;border:0;
   transition:transform .18s ease,box-shadow .18s ease
 }
-.card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(0,0,0,.13)}
+.card:active{transform:scale(.98)}
 .card__img{aspect-ratio:1;background:#fff;padding:6px}
 .card__img img{width:100%;height:100%;object-fit:contain;transition:transform .35s ease}
-.card:hover .card__img img{transform:scale(1.06) rotate(-3deg)}
+@media (hover:hover){
+  .card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(0,0,0,.13)}
+  .card:hover .card__img img{transform:scale(1.06) rotate(-3deg)}
+  .card:hover .card__btn{background:var(--red)}
+}
 .card__body{padding:0 14px 14px;display:flex;flex-direction:column;flex:1;gap:6px}
 .card__name{font-size:17px;font-weight:700;line-height:1.2;margin:0}
 .card__desc{font-size:13px;color:var(--muted);line-height:1.4;margin:0;flex:1}
@@ -111,9 +118,8 @@ button{font:inherit;cursor:pointer}
 .card__price small{font-weight:600;font-size:12px;color:var(--muted)}
 .card__btn{
   background:var(--blue);color:#fff;border:0;border-radius:999px;padding:9px 18px;
-  font-weight:700;font-size:14px
+  font-weight:700;font-size:14px;white-space:nowrap
 }
-.card:hover .card__btn{background:var(--red)}
 
 /* ---------- Подвал ---------- */
 .footer{background:#22272b;color:#9aa3ab;padding:22px 0;font-size:13px}
@@ -151,7 +157,8 @@ button{font:inherit;cursor:pointer}
 }
 .track__steps li.on{color:var(--blue)}
 .track__steps li.on::before{background:var(--blue);box-shadow:0 0 0 4px rgba(0,100,145,.15)}
-.track__skip{background:none;border:0;color:#b6bcc2;font-size:13px;text-decoration:underline}
+.track__now{display:none;margin:0 0 10px;font-weight:700;color:var(--blue);font-size:15px}
+.track__skip{background:none;border:0;color:#b6bcc2;font-size:13px;text-decoration:underline;padding:8px 12px}
 .track__skip:hover{color:var(--muted)}
 
 /* Чек */
@@ -184,15 +191,89 @@ button{font:inherit;cursor:pointer}
 @keyframes pop{from{opacity:0;transform:scale(.9) translateY(12px)}to{opacity:1;transform:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-@media (max-width:620px){
+/* ---------- Телефон ---------- */
+@media (max-width:640px){
+  .wrap{padding:0 12px}
+
+  /* Шапка компактнее, чтобы не съедала экран */
+  .topbar__in{height:54px}
+  .logo__tile{width:28px;height:28px}
+  .logo__text{font-size:16px}
+  .logo__text span{font-size:9px;letter-spacing:1.5px}
+  .topbar__city{display:none}
+
+  /* Герой: коротко, чтобы меню было видно сразу */
+  .hero{padding:20px 0 22px}
   .hero__badge{display:none}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-  .card__desc{display:none}
-  .card__name{font-size:15px}
-  .modal__card{padding:24px 18px 20px}
-  .receipt__topic{font-size:21px}
-  .track__steps li{font-size:9px}
+  .hero h1{font-size:23px;margin-bottom:6px}
+  .hero__sub{font-size:14px;margin-bottom:14px}
+  .hero::after{width:190px;height:190px;right:-60px;top:-60px}
+  .btn{padding:12px 20px}
+
+  .section-title{font-size:21px;margin:22px 0 2px}
+  .section-note{font-size:13px;margin-bottom:14px}
+
+  /* Меню: две колонки, картинка меньше, кнопка на всю ширину */
+  .grid{grid-template-columns:1fr 1fr;gap:10px;padding-bottom:32px}
+  .card{border-radius:12px}
+  .card__img{padding:4px}
+  .card__body{padding:0 10px 10px;gap:4px}
+  .card__name{font-size:14px}
+  .card__desc{
+    font-size:11.5px;line-height:1.35;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+  }
+  .card__foot{flex-direction:column;align-items:stretch;gap:6px;margin-top:6px}
+  .card__price{font-size:15px;text-align:center}
+  .card__btn{width:100%;padding:10px 8px;font-size:13px}
+
+  /* Модалка — нижняя шторка */
+  .modal{padding:0;align-items:flex-end}
+  .modal__card{
+    width:100%;max-height:90vh;max-height:90dvh;
+    border-radius:20px 20px 0 0;
+    padding:26px 16px calc(18px + env(safe-area-inset-bottom));
+    animation:sheet .3s cubic-bezier(.2,.9,.3,1);
+    transition:transform .25s ease;
+    touch-action:pan-y
+  }
+  /* «ручка» шторки */
+  .modal__card::before{
+    content:"";position:sticky;top:0;display:block;width:42px;height:4px;border-radius:99px;
+    background:#d8dde1;margin:-14px auto 12px
+  }
+  .modal__card.dragging{animation:none;transition:none}
+  .modal__close{top:10px;right:6px;font-size:32px;padding:6px 12px}
+  .receipt__head{padding-right:30px}
+
+  /* Трекер: только точки + текущий шаг словами */
+  .track__pizza{width:118px;height:118px}
+  .track__title{font-size:19px}
+  .track__pizza-name{margin-bottom:14px;font-size:13px}
+  .track__steps{margin-bottom:6px}
+  .track__steps li{font-size:0;padding-top:16px}
+  .track__now{display:block}
+
+  /* Чек */
+  .receipt__img{width:62px;height:62px}
+  .receipt__pizza{font-size:17px}
+  .receipt__price{font-size:12px;line-height:1.35}
+  .receipt__topic{font-size:20px;margin-bottom:14px}
+  .receipt__parts li{font-size:13px;padding:6px 10px}
+  .receipt__actions{flex-direction:column;margin-top:18px}
+  .receipt__actions .btn{width:100%;padding:14px}
+
+  .toast{bottom:calc(18px + env(safe-area-inset-bottom));font-size:14px;max-width:88vw;text-align:center}
+  .footer{padding:18px 0 calc(18px + env(safe-area-inset-bottom));font-size:12px}
 }
+
+/* Очень узкие экраны (iPhone SE и подобные) */
+@media (max-width:360px){
+  .hero h1{font-size:21px}
+  .card__desc{display:none}
+}
+
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }

@@ -74,14 +74,35 @@
   var trackName = document.getElementById('trackName');
   var trackFill = document.getElementById('trackFill');
   var steps = document.querySelectorAll('#trackSteps li');
+  var trackNow = document.getElementById('trackNow');
   var skipBtn = document.getElementById('skipBtn');
 
+  var card = modal.querySelector('.modal__card');
   var timers = [];
   var current = null;
 
   function clearTimers() {
     timers.forEach(clearTimeout);
     timers = [];
+  }
+
+  // На iOS одного overflow:hidden мало — фон всё равно скроллится под шторкой.
+  var savedScroll = 0;
+  function lockScroll() {
+    savedScroll = window.pageYOffset;
+    document.body.style.position = 'fixed';
+    document.body.style.top = -savedScroll + 'px';
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.overflow = 'hidden';
+  }
+  function unlockScroll() {
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.overflow = '';
+    window.scrollTo(0, savedScroll);
   }
 
   function order(index) {
@@ -92,12 +113,13 @@
     stageReceipt.hidden = true;
     stageTrack.hidden = false;
     modal.hidden = false;
-    document.body.style.overflow = 'hidden';
+    lockScroll();
 
     trackImg.src = pizza.img;
     trackImg.alt = pizza.name;
     trackName.textContent = pizza.name;
     trackFill.style.width = '0%';
+    trackNow.textContent = steps[0].textContent;
     steps.forEach(function (s) { s.classList.remove('on'); });
 
     // Пять шагов трекера, ~2.6 секунды на всё.
@@ -105,6 +127,8 @@
       timers.push(setTimeout(function () {
         step.classList.add('on');
         trackFill.style.width = ((i + 1) / steps.length * 100) + '%';
+        // на узком экране подписи шагов не помещаются — показываем текущий отдельной строкой
+        trackNow.textContent = step.textContent;
       }, 120 + i * 520));
     });
     timers.push(setTimeout(showReceipt, 120 + steps.length * 520));
@@ -147,9 +171,40 @@
   function closeModal() {
     clearTimers();
     modal.hidden = true;
-    document.body.style.overflow = '';
+    card.style.transform = '';
+    card.classList.remove('dragging');
+    unlockScroll();
     current = null;
   }
+
+  /* Свайп вниз закрывает шторку (только на тач-экранах и когда она не прокручена) */
+  var dragStartY = null, dragDelta = 0;
+
+  card.addEventListener('touchstart', function (e) {
+    if (card.scrollTop > 0 || e.touches.length !== 1) return;
+    dragStartY = e.touches[0].clientY;
+    dragDelta = 0;
+  }, { passive: true });
+
+  card.addEventListener('touchmove', function (e) {
+    if (dragStartY === null) return;
+    dragDelta = e.touches[0].clientY - dragStartY;
+    if (dragDelta <= 0) return;
+    card.classList.add('dragging');
+    card.style.transform = 'translateY(' + dragDelta + 'px)';
+  }, { passive: true });
+
+  card.addEventListener('touchend', function () {
+    if (dragStartY === null) return;
+    if (dragDelta > 90) {
+      closeModal();
+    } else {
+      card.classList.remove('dragging');
+      card.style.transform = '';
+    }
+    dragStartY = null;
+    dragDelta = 0;
+  });
 
   skipBtn.addEventListener('click', showReceipt);
 
